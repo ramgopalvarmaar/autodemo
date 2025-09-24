@@ -1,0 +1,27 @@
+{
+  "title": "Screen Recording Demo",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "timeline": [
+    {
+      "name": "Navigate to the Stream Interface",
+      "action": "scene",
+      "start_ms": 2500,
+      "end_ms": 4000
+    },
+    {
+      "name": "Access the Generate Media Page",
+      "action": "scene",
+      "start_ms": 4500,
+      "end_ms": 6000
+    },
+    {
+      "name": "Review Available Generative Models",
+      "action": "scene",
+      "start_ms": 6500,
+      "end_ms": 9000
+    }
+  ]
+}
