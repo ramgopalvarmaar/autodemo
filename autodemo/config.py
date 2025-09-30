@@ -32,7 +32,7 @@ logging.basicConfig(
 
 def print_config():
     """Print current configuration"""
-    print("=== Autodemo Configuration ===")
+    print("=== AutoDemo Configuration ===")
     print(f"Scale Height: {SCALE_HEIGHT}p")
     print(f"Default Model: {DEFAULT_MODEL}")
     print(f"Default Voice: {DEFAULT_VOICE}")

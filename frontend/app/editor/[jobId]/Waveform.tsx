@@ -6,7 +6,7 @@ import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
 
 export type Region = { id: string; start: number; end: number; color?: string };
 
-export default function Waveform({ url, regions, onRegionUpdate }: { url: string; regions: Region[]; onRegionUpdate?: (regions: Region[]) => void }) {
+export default function Waveform({ url, regions, onRegionUpdate, enableCreation = false, onRegionCreate, onRegionClick, onSeek }: { url: string; regions: Region[]; onRegionUpdate?: (regions: Region[]) => void; enableCreation?: boolean; onRegionCreate?: (region: Region) => void; onRegionClick?: (region: Region) => void; onSeek?: (timeSeconds: number) => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WaveSurfer | null>(null);
 
@@ -19,7 +19,7 @@ export default function Waveform({ url, regions, onRegionUpdate }: { url: string
       height: 100,
       cursorColor: '#fff',
     });
-    const regionsPlugin = ws.registerPlugin(RegionsPlugin.create());
+    const regionsPlugin = ws.registerPlugin(RegionsPlugin.create({ dragSelection: enableCreation ? { slop: 5 } : false }));
 
     ws.load(url);
 
@@ -32,9 +32,32 @@ export default function Waveform({ url, regions, onRegionUpdate }: { url: string
       onRegionUpdate?.(updated as Region[]);
     });
 
+    regionsPlugin.on('region-created', (reg: any) => {
+      const r = { id: String(reg.id || Math.random()), start: reg.start, end: reg.end } as Region;
+      onRegionCreate?.(r);
+    });
+
+    regionsPlugin.on('region-clicked', (reg: any) => {
+      const r = { id: String(reg.id || ''), start: reg.start, end: reg.end } as Region;
+      onRegionClick?.(r);
+    });
+
+    ws.on('interaction' as any, (progress: number) => {
+      const dur = ws.getDuration?.() || 0;
+      onSeek?.(progress * dur);
+    });
+
     wsRef.current = ws;
-    return () => { ws.destroy(); };
-  }, [url]);
+    return () => { 
+      try {
+        if (ws && typeof ws.destroy === 'function') {
+          ws.destroy();
+        }
+      } catch (e) {
+        // Ignore cleanup errors
+      }
+    };
+  }, [url, enableCreation]);
 
   return <div ref={containerRef} className="w-full" />;
 }

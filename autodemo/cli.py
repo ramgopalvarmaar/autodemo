@@ -18,7 +18,7 @@ from .analyze import analyze_video_with_gemini
 
 @click.group()
 def main() -> None:
-    """Autodemo CLI"""
+    """AutoDemo CLI"""
 
 
 @main.command()

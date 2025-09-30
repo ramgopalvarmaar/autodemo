@@ -1,6 +1,8 @@
-## Autodemo — Generate polished app demos automatically
+## AutoDemo — Generate polished app demos automatically
 
-Autodemo is a Python CLI that records scripted browser flows, generates natural narration, produces voiceover on macOS, and composes a clean demo video with captions.
+AutoDemo is a Python CLI that records scripted browser flows, generates natural narration, produces voiceover on macOS, and composes a clean demo video with captions.
+
+**🚀 Now with Google Cloud Platform deployment support!** See [GCP_DEPLOYMENT.md](GCP_DEPLOYMENT.md) for cloud deployment instructions.
 
 ### Highlights
 - **YAML flows**: Describe the demo steps declaratively (open URL, click, type, wait, etc.).
@@ -155,5 +157,31 @@ If you have an OpenAI API key, set `OPENAI_API_KEY` and add `--use-llm` to the `
 ### Notes
 - Video is captured as `.webm` when using Chromium. The composer re-encodes to `.mp4` with your voiceover.
 - Captions (`.srt`) are generated from the actual step timings measured during recording.
+
+## 🌐 Cloud Deployment
+
+AutoDemo now supports deployment to Google Cloud Platform with the following features:
+
+- **Cloud Run**: Serverless deployment for both frontend and backend
+- **Cloud Storage**: Scalable file storage for videos and assets
+- **Secret Manager**: Secure API key management
+- **Cloud Build**: Automated CI/CD pipeline
+- **Terraform**: Infrastructure as Code
+
+### Quick Cloud Deploy
+
+```bash
+# Set your GCP project and API key
+export PROJECT_ID="your-gcp-project-id"
+export GEMINI_API_KEY="your-gemini-api-key"
+
+# Setup GCP resources
+./scripts/setup-gcp.sh
+
+# Deploy to Cloud Run
+./scripts/deploy.sh
+```
+
+For detailed instructions, see [GCP_DEPLOYMENT.md](GCP_DEPLOYMENT.md) and [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md).
 
 

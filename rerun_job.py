@@ -5,9 +5,15 @@ from pathlib import Path
 # Add the project root to the Python path
 sys.path.append(str(Path(__file__).parent.parent.resolve()))
 
-from autodemo.compose import align_video_to_audio, _write_audio_srt, compose_with_srt, prepend_intro
+from autodemo.compose import (
+    chapterized_align_video_to_audio,
+    create_chapterized_audio,
+    compose_with_srt,
+    prepend_intro,
+    _split_narration,
+    write_srt_for_chapterized_audio,
+)
 from autodemo.analyze import analyze_video_with_gemini
-from autodemo.tts import synthesize_voiceover
 
 def main():
     if len(sys.argv) < 2:
@@ -43,35 +49,59 @@ def main():
     print("Step 1: Analyzing video...")
     steps_json, narration = analyze_video_with_gemini(raw_path, job_dir)
     steps_json_path.write_text(json.dumps(steps_json, indent=2))
+
+    num_timeline_steps = len(steps_json.get("timeline", []))
+    narration = _split_narration(narration, num_timeline_steps)
     narration_txt_path.write_text(narration)
     print("...analysis complete.")
 
     # 2. Synthesize voiceover
     print("Step 2: Synthesizing voiceover...")
-    synthesize_voiceover(narration, audio_path, "Kore", use_gemini_tts=True)
+    narration_durations = create_chapterized_audio(narration, audio_path)
     print("...voiceover complete.")
 
     # 3. Prepend intro
     print("Step 3: Prepending intro...")
-    product_name = steps_json.get("product_name", "Autodemo")
-    prepend_intro(product_name, raw_path, intro_concat_path)
+    product_name = steps_json.get("product_name", "AutoDemo")
+    
+    # Get logo path and color if available
+    logo_path = None
+    logo_color = None
+    if "logo_path" in steps_json:
+        from pathlib import Path
+        logo_path = Path(steps_json["logo_path"])
+        if not logo_path.exists():
+            logo_path = None
+        else:
+            logo_color = steps_json.get("logo_color")
+    
+    prepend_intro(product_name, raw_path, intro_concat_path, logo_path=logo_path, logo_color=logo_color)
     print("...intro prepended.")
 
     intro_ms = 3000
 
     # 4. Align video to audio
     print("Step 4: Aligning video to audio...")
-    align_video_to_audio(intro_concat_path, steps_json, audio_path, aligned_path, intro_ms=intro_ms)
+    chapterized_align_video_to_audio(
+        intro_concat_path, steps_json, narration_durations, aligned_path, intro_ms=intro_ms
+    )
     print("...alignment complete.")
 
-    # 5. Generate SRT captions
+    # 5. Generate SRT captions using exact TTS segment durations
     print("Step 5: Generating captions...")
-    _write_audio_srt(narration, audio_path, srt_path, intro_ms=intro_ms)
+    chapter_dur_s = 2.0
+    write_srt_for_chapterized_audio(narration, narration_durations, srt_path, intro_ms=intro_ms, chapter_dur_s=chapter_dur_s)
     print("...captions generated.")
 
-    # 6. Compose final video with SRT
+    # 6. Compose final video with SRT and audio offset to skip intro
     print("Step 6: Composing final video...")
-    compose_with_srt(aligned_path, audio_path, srt_path, out_path)
+    compose_with_srt(
+        aligned_path,
+        audio_path,
+        srt_path,
+        out_path,
+        audio_offset_ms=intro_ms + int(chapter_dur_s * 1000),
+    )
     print("...composition complete.")
 
     print(f"\nRe-run successful! Final video at: {out_path}")

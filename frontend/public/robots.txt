@@ -1,0 +1,8 @@
+# robots.txt for AutoDemo
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /jobs/
+
+# Sitemap location
+Sitemap: http://localhost:3000/sitemap.xml

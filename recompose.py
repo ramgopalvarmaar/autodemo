@@ -1,7 +1,13 @@
 import sys
 import json
 from pathlib import Path
-from autodemo.compose import align_video_to_audio, _write_audio_srt, compose_with_srt
+from autodemo.compose import (
+    chapterized_align_video_to_audio,
+    create_chapterized_audio,
+    compose_with_srt,
+    _split_narration,
+    write_srt_for_chapterized_audio,
+)
 
 def main():
     if len(sys.argv) < 2:
@@ -39,22 +45,38 @@ def main():
 
     # Load narration.txt
     narration = narration_txt_path.read_text()
+    num_timeline_steps = len(steps_json.get("timeline", []))
+    narration = _split_narration(narration, num_timeline_steps)
 
     intro_ms = 3000
 
-    # 1. Align video to audio
-    print("Step 1: Aligning video to audio...")
-    align_video_to_audio(intro_concat_path, steps_json, audio_path, aligned_path, intro_ms=intro_ms)
+    # 1. Create chapterized audio
+    print("Step 1: Creating chapterized audio...")
+    narration_durations = create_chapterized_audio(narration, audio_path)
+    print("...audio creation complete.")
+
+    # 2. Align video to audio
+    print("Step 2: Aligning video to audio...")
+    chapterized_align_video_to_audio(
+        intro_concat_path, steps_json, narration_durations, aligned_path, intro_ms=intro_ms
+    )
     print("...alignment complete.")
 
-    # 2. Generate SRT captions
-    print("Step 2: Generating captions...")
-    _write_audio_srt(narration, audio_path, srt_path, intro_ms=intro_ms)
+    # 3. Generate SRT captions using exact TTS segment durations
+    print("Step 3: Generating captions...")
+    chapter_dur_s = 2.0
+    write_srt_for_chapterized_audio(narration, narration_durations, srt_path, intro_ms=intro_ms, chapter_dur_s=chapter_dur_s)
     print("...captions generated.")
 
-    # 3. Compose final video with SRT
-    print("Step 3: Composing final video...")
-    compose_with_srt(aligned_path, audio_path, srt_path, out_path)
+    # 4. Compose final video with SRT and audio offset to skip intro
+    print("Step 4: Composing final video...")
+    compose_with_srt(
+        aligned_path,
+        audio_path,
+        srt_path,
+        out_path,
+        audio_offset_ms=intro_ms + int(chapter_dur_s * 1000),
+    )
     print("...composition complete.")
 
     print(f"\nRecomposition successful! Final video at: {out_path}")

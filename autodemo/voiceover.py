@@ -4,7 +4,13 @@ from pathlib import Path
 import wave
 
 
-def synthesize_voiceover(text: str, out_path: Path, voice: str = "Algenib", use_gemini_tts: bool = True) -> None:
+def synthesize_voiceover(
+    text: str, 
+    out_path: Path, 
+    voice: str = "Algenib", 
+    use_gemini_tts: bool = True,
+    tts_model: str = "gemini-2.5-flash-preview-tts"
+) -> None:
     if use_gemini_tts:
         # Use Gemini 2.5 TTS via google-genai
         try:
@@ -19,7 +25,7 @@ def synthesize_voiceover(text: str, out_path: Path, voice: str = "Algenib", use_
         client = genai.Client(api_key=api_key)
 
         response = client.models.generate_content(
-            model="gemini-2.5-flash-preview-tts",
+            model=tts_model,
             contents=text,
             config=types.GenerateContentConfig(
                 response_modalities=["AUDIO"],

@@ -55,9 +55,9 @@ def _llm_try(flow: Dict[str, Any], steps: Dict[str, Any]) -> str:
             )
         prompt = (
             "You are a product demo narrator. Given a title and bullet points describing UI steps with timestamps, "
-            "write a concise, friendly voiceover script (100-150 words) suitable for a narrated demo video. "
-            "The output should be in SRT (SubRip Subtitle) format, including the timestamps. "
-            "Avoid jargon, be clear, and keep a confident, helpful tone.\n\n"
+            "write a concise, friendly voiceover script. "
+            "The output should be one paragraph per bullet, separated by two newlines (\\n\\n). "
+            "Do NOT include timestamps or markdown in the output.\n\n"
             f"Title: {title}\nSteps:\n" + "\n".join(bullets)
         )
         resp = client.chat.completions.create(

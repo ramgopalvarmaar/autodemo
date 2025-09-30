@@ -1,0 +1,34 @@
+# Cloud Storage configuration for AutoDemo
+# This file defines the storage buckets and their configurations
+
+# Main storage bucket for processed videos and assets
+autodemo-storage:
+  location: us-central1
+  storage_class: STANDARD
+  versioning: enabled
+  lifecycle:
+    - action:
+        type: Delete
+      condition:
+        age: 30  # Delete files older than 30 days
+    - action:
+        type: SetStorageClass
+        storage_class: NEARLINE
+      condition:
+        age: 7  # Move to Nearline after 7 days
+    - action:
+        type: SetStorageClass
+        storage_class: COLDLINE
+      condition:
+        age: 30  # Move to Coldline after 30 days
+
+# Backup bucket for important assets
+autodemo-backup:
+  location: us-central1
+  storage_class: STANDARD
+  versioning: enabled
+  lifecycle:
+    - action:
+        type: Delete
+      condition:
+        age: 90  # Keep backups for 90 days
